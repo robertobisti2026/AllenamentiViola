@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piano Allenamenti — Viola</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --danger: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 0.8rem; }
+    .ex-row { display: flex; gap: 10px; align-items: flex-start; }
+    .ex-row input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent-2); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) {
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+      table { font-size: 0.82rem; }
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: var(--danger); color: #0f172a; }
+    .note { background: var(--card-2); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+    .log-item { border-top: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; }
+    .log-item:first-child { border-top: 0; }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Piano Settimanale — Viola</h1>
+    <div class="sub">Rotazione continua A/B (Lun/Mer/Ven) + Corsa esterna (Sab/Dom) • Dati salvati in locale.</div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="schedaA">Scheda A</button>
+      <button class="tab" data-tab="schedaB">Scheda B</button>
+      <button class="tab" data-tab="prog">4 Settimane & Orari</button>
+      <button class="tab" data-tab="diario">Diario & Backup</button>
+    </div>
+
+    <!-- SCHEDA A -->
+    <section id="schedaA" class="panel active">
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <div>
+            <strong>Upper A (Completa)</strong>
+            <div class="meta">Tirate, spinta verticale controllata, controllo spalla, bicipiti • ~45–55 min</div>
+          </div>
+          <button type="button" class="secondary" onclick="resetChecks('A')">Reset spunte</button>
+        </div>
+        <div id="tableA"></div>
+      </div>
+    </section>
+
+    <!-- SCHEDA B -->
+    <section id="schedaB" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <div>
+            <strong>Upper B (Completa)</strong>
+            <div class="meta">Tricipiti completi + richiamo schiena • ~45–60 min</div>
+          </div>
+          <button type="button" class="secondary" onclick="resetChecks('B')">Reset spunte</button>
+        </div>
+        <div id="tableB"></div>
+        <div class="note">
+          Alternanza A/B con 48h tra le sedute: mantieni buffer 1–2 sui multiarticolari e annota il numero cavo/piastra.
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESSIONE & ORARI -->
+    <section id="prog" class="panel">
+      <div class="card">
+        <strong>Panoramica Settimanale (Rotazione A-B-A / B-A-B)</strong>
+        <table>
+          <thead><tr><th>Giorno</th><th>Finestra</th><th>Attività</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Lunedì</td><td>18:00–19:00</td><td>Sala pesi</td><td>A (dispari) / B (pari)</td></tr>
+            <tr><td>Martedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
+            <tr><td>Mercoledì</td><td>Pom/Sera</td><td>Sala pesi</td><td>B (dispari) / A (pari) • biblioteca chiusa</td></tr>
+            <tr><td>Giovedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
+            <tr><td>Venerdì</td><td>18:00–19:00</td><td>Sala pesi</td><td>A (dispari) / B (pari)</td></tr>
+            <tr><td>Sabato</td><td>Pomeriggio</td><td>Corsa esterna</td><td>Facile/sciolta o medio controllato (3–5 km)</td></tr>
+            <tr><td>Domenica</td><td>Giornata</td><td>Corsa esterna</td><td>Lungo / fondo principale</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <strong>Progressione su 4 Settimane</strong>
+        <table>
+          <thead><tr><th>Sett.</th><th>Rotazione</th><th>Scheda A</th><th>Scheda B</th><th>Corse Sab/Dom</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>A-B-A</td><td>Carichi base, buffer 2 su lat, lento avanti e bicipiti</td><td>Carichi base, 2 serie su dip e finisher cavi</td><td>Sab 3–4 km facili • Dom lungo base</td></tr>
+            <tr><td>2</td><td>B-A-B</td><td>+1 rip su lat, lento avanti e alzate laterali (stesso carico)</td><td>+1 serie su dip (se spalla ok) o +1 rip su french press</td><td>Sab 4 km sciolti • Dom +5–10% durata</td></tr>
+            <tr><td>3</td><td>A-B-A</td><td>Chiudi il tetto (es. 3x10 lat/lento, 3x12 alzate), buffer 1</td><td>3 serie complete su dip e finisher cavi (12–15 rip), buffer 1</td><td>Sab 4–5 km medi • Dom picco volume</td></tr>
+            <tr><td>4</td><td>B-A-B</td><td>Piccolo incremento carico (+1–2,5 kg puliti)</td><td>Consolida carichi o scala 1 serie se fatica ai gomiti</td><td>Scarico attivo: km ridotti se stanca</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DIARIO & BACKUP -->
+    <section id="diario" class="panel">
+      <div class="card">
+        <form id="logForm">
+          <div class="grid3">
+            <div><label for="logDate">Data</label><input id="logDate" type="date" required /></div>
+            <div>
+              <label for="logType">Sessione</label>
+              <select id="logType">
+                <option value="Scheda A">Scheda A (Upper A)</option>
+                <option value="Scheda B">Scheda B (Upper B)</option>
+                <option value="Corsa Sabato">Corsa Sabato</option>
+                <option value="Corsa Domenica">Corsa Domenica (Lungo)</option>
+              </select>
+            </div>
+            <div><label for="logWeek">Settimana ciclo</label><input id="logWeek" type="text" placeholder="Es. Sett. 1" /></div>
+          </div>
+          <div class="grid2">
+            <div><label for="logLoad">Carichi / Cavo / Km</label><input id="logLoad" type="text" placeholder="Es. Lat 35kg, cavo 4 / 4,5 km" /></div>
+            <div><label for="logShoulder">Spalla / Gomiti / RPE</label><input id="logShoulder" type="text" placeholder="Es. OK, zero pizzicore, RPE 7" /></div>
+          </div>
+          <label for="logNotes">Note</label>
+          <textarea id="logNotes" rows="2" placeholder="Sensazioni, adattamenti..."></textarea>
+          <button type="submit">Salva sessione</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <strong>Storico (<span id="logCount">0</span>)</strong>
+          <div class="row">
+            <button type="button" class="secondary" id="exportBtn">Esporta JSON</button>
+            <button type="button" class="secondary" id="importBtn">Importa JSON</button>
+            <button type="button" class="danger" id="clearBtn">Svuota</button>
+            <input id="fileInput" type="file" accept="application/json,.json" hidden />
+          </div>
+        </div>
+        <div id="logList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KEY_LOGS = "allenamenti_viola_piano_v1_logs";
+    const KEY_CHECKS = "allenamenti_viola_piano_v1_checks";
+
+    const SCHEDA_A = [
+      ["Mobilità spalle + attivazione scapolare", "5–8 min", "—", "Circonduzioni, elastico / band pull-apart leggeri", "—"],
+      ["Lat machine", "3×8", "2'–2'30\"", "Tensione meccanica, tronco fermo, buffer 1–2", "30–35 kg"],
+      ["Lento avanti / Military press", "3×8", "2'–2'30\"", "Seduto con schienale o manubri, controllo scapole, buffer 1–2", "—"],
+      ["Alzate laterali", "3×10–12", "1'–1'30\"", "Controllo eccentrico, zero slancio (stop se pizzica)", "4 kg"],
+      ["Face pull ai cavi", "3×10–12", "1'30\"", "Gomiti alti/aperti, peso adattato alla resistenza del cavo", "—"],
+      ["Bicipiti ai cavi", "3×8–10", "1'30\"–2'", "Gomiti bloccati ai fianchi, buffer 1", "—"]
+    ];
+
+    const SCHEDA_B = [
+      ["Mobilità spalle + gomiti", "5 min", "—", "Riscaldamento articolare prima delle spinte", "—"],
+      ["Lat machine / rematore leggero", "2–3×8–10", "2'", "Richiamo schiena senza esaurire la presa", "—"],
+      ["Face pull ai cavi", "2–3×12", "1'–1'30\"", "Stabilità posteriore prima del blocco tricipiti", "—"],
+      ["French press in piedi", "3×8–10", "2'", "Gomiti fermi e stabili, buffer 1", "—"],
+      ["Dip (o assistiti)", "2–3× max tecnico", "2'–3'", "ROM controllato, scapole depresse (stop se tira davanti)", "—"],
+      ["Tricipiti ai cavi (finisher)", "2–3×12–15", "60\"–90\"", "Stress metabolico pulito", "—"],
+      ["Bicipiti ai cavi (opzionale)", "2×12", "60\"–90\"", "Solo se gomiti e avambracci sono freschi", "—"]
+    ];
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function getChecks() {
+      try { return JSON.parse(localStorage.getItem(KEY_CHECKS) || "{}"); } catch { return {}; }
+    }
+    function setChecks(obj) {
+      localStorage.setItem(KEY_CHECKS, JSON.stringify(obj));
+    }
+    function resetChecks(sheet) {
+      const c = getChecks();
+      Object.keys(c).forEach((k) => { if (k.startsWith(sheet + "_")) delete c[k]; });
+      setChecks(c);
+      renderSheets();
+    }
+
+    function renderSheetTable(targetId, sheet, rows) {
+      const checks = getChecks();
+      const html = `<table><thead><tr><th>Esercizio</th><th>Serie×Rip</th><th>Rec.</th><th>Carico</th><th>Note</th></tr></thead><tbody>` +
+        rows.map((r, i) => {
+          const id = `${sheet}_${i}`;
+          const checked = checks[id] ? "checked" : "";
+          return `<tr>
+            <td><div class="ex-row"><input type="checkbox" ${checked} onchange="toggleCheck('${id}', this.checked)" /><span>${r[0]}</span></div></td>
+            <td>${r[1]}</td>
+            <td>${r[2]}</td>
+            <td>${r[4]}</td>
+            <td class="meta">${r[3]}</td>
+          </tr>`;
+        }).join("") + `</tbody></table>`;
+      document.getElementById(targetId).innerHTML = html;
+    }
+
+    window.toggleCheck = function(id, val) {
+      const c = getChecks();
+      c[id] = val;
+      setChecks(c);
+    };
+
+    function renderSheets() {
+      renderSheetTable("tableA", "A", SCHEDA_A);
+      renderSheetTable("tableB", "B", SCHEDA_B);
+    }
+
+    function getLogs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_LOGS) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch { return []; }
+    }
+    function saveLogs(items) {
+      localStorage.setItem(KEY_LOGS, JSON.stringify(items));
+      renderLogs();
+    }
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderLogs() {
+      const items = getLogs().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      document.getElementById("logCount").textContent = items.length;
+      const el = document.getElementById("logList");
+      if (!items.length) {
+        el.innerHTML = '<p class="meta">Nessuna sessione registrata ancora.</p>';
+        return;
+      }
+      el.innerHTML = items.map((x) => `
+        <div class="log-item">
+          <div>
+            <strong>${esc(x.type)}</strong> <span class="meta">• ${esc(x.date)} ${x.week ? "• " + esc(x.week) : ""}</span>
+            <div class="meta">${x.load ? "Carichi/Km: " + esc(x.load) : ""} ${x.shoulder ? " | " + esc(x.shoulder) : ""}</div>
+            ${x.notes ? `<div style="margin-top:4px;">${esc(x.notes)}</div>` : ""}
+          </div>
+          <button type="button" class="secondary" onclick="delLog('${x.id}')">Elimina</button>
+        </div>
+      `).join("");
+    }
+
+    window.delLog = function(id) {
+      saveLogs(getLogs().filter((x) => x.id !== id));
+    };
+
+    document.getElementById("logDate").valueAsDate = new Date();
+    document.getElementById("logForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const items = getLogs();
+      items.push({
+        id: String(Date.now()),
+        date: document.getElementById("logDate").value,
+        type: document.getElementById("logType").value,
+        week: document.getElementById("logWeek").value.trim(),
+        load: document.getElementById("logLoad").value.trim(),
+        shoulder: document.getElementById("logShoulder").value.trim(),
+        notes: document.getElementById("logNotes").value.trim()
+      });
+      saveLogs(items);
+      e.target.reset();
+      document.getElementById("logDate").valueAsDate = new Date();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const payload = { logs: getLogs(), checks: getChecks() };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `allenamenti-viola-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const fileInput = document.getElementById("fileInput");
+    document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.logs)) saveLogs(data.logs);
+        if (data.checks && typeof data.checks === "object") { setChecks(data.checks); renderSheets(); }
+        alert("Backup importato.");
+      } catch { alert("File JSON non valido."); }
+      fileInput.value = "";
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (confirm("Svuotare lo storico di Viola su questo dispositivo?")) saveLogs([]);
+    });
+
+    renderSheets();
+    renderLogs();
+  </script>
+</body>
+</html>
