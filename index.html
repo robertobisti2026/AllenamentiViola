@@ -1,362 +1,775 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Piano Allenamenti — Viola</title>
+  <title>Viola Fit — Palestra &amp; Corsa</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162033;
-      --text: #f8fafc;
+      --bg: #070b14;
+      --surface: #0d1526;
+      --card: #111c33;
+      --card-hover: #162440;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #34d399;
-      --danger: #f87171;
-      --border: #334155;
+      --border: #1e293b;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --chip: #17253d;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --chip: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab {
+    .app { max-width: 1240px; margin: 0 auto; }
+
+    .hero {
+      background: linear-gradient(180deg, var(--surface), var(--card));
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
     }
-    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+    .hero-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 14px; align-items: flex-start;
     }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: 0.8rem; }
-    .ex-row { display: flex; gap: 10px; align-items: flex-start; }
-    .ex-row input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent-2); }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      margin-bottom: 10px;
-      font-size: 0.95rem;
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--chip); color: var(--green-bright);
     }
-    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 640px) {
-      .grid2, .grid3 { grid-template-columns: 1fr; }
-      table { font-size: 0.82rem; }
-    }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge.warn { color: var(--amber); }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .hero-sub { color: var(--muted); font-size: 0.88rem; margin-top: 5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
     button {
-      border: 0;
-      border-radius: 8px;
-      padding: 9px 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #0f172a;
+      border: 1px solid var(--border); background: var(--chip); color: var(--text);
+      padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: 0.15s ease;
     }
-    button.secondary { background: #334155; color: var(--text); }
-    button.danger { background: var(--danger); color: #0f172a; }
-    .note { background: var(--card-2); border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
-    .log-item { border-top: 1px solid var(--border); padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; }
-    .log-item:first-child { border-top: 0; }
-    .meta { color: var(--muted); font-size: 0.85rem; }
+    button:hover { background: var(--card-hover); }
+    button.primary { background: var(--green); border-color: var(--green); color: #04130d; }
+    button.primary:hover { background: var(--green-bright); }
+    button.danger { background: var(--red); border-color: var(--red); color: #fff; }
+    button.active-pill { background: var(--green); border-color: var(--green); color: #04130d; }
+
+    .week-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center;
+    }
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+
+    .day-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;
+    }
+    @media (max-width: 820px) { .day-grid { grid-template-columns: 1fr; } }
+    .day-card {
+      text-align: left; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; display: flex;
+      justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .day-card.active { background: var(--green); border-color: var(--green); color: #04130d; }
+    .day-card.active .day-sub, .day-card.active .day-time { color: #06281b; }
+    .day-title { font-weight: 800; font-size: 0.98rem; }
+    .day-sub { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .day-time { color: var(--muted); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start;
+    }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .progress-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px;
+    }
+    .progress-title { font-size: 1.12rem; font-weight: 800; }
+    .progress-sub { color: var(--muted); font-size: 0.85rem; }
+    .progress-stats { text-align: right; font-weight: 800; color: var(--green-bright); }
+    .progress-stats span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .bar-wrap {
+      height: 8px; background: var(--surface); border-radius: 999px;
+      overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; background: var(--green-bright); width: 0%; transition: width 0.25s ease; }
+
+    .ex-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .ex-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+    .ex-num {
+      display: inline-flex; width: 24px; height: 24px; border-radius: 999px;
+      align-items: center; justify-content: center; background: var(--chip);
+      color: var(--green-bright); font-weight: 800; font-size: 0.8rem; margin-right: 8px;
+    }
+    .ex-name { font-weight: 700; font-size: 1rem; }
+    .ex-meta { color: var(--muted); font-size: 0.83rem; margin-top: 3px; }
+    .load-pill {
+      background: var(--chip); color: var(--blue); font-weight: 800; font-size: 0.84rem;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+    }
+    .ex-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .sets-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .set-btn { min-width: 44px; padding: 7px 10px; border-radius: 9px; font-weight: 700; font-size: 0.84rem; }
+    .set-btn.done { background: var(--green); border-color: var(--green); color: #04130d; }
+    .rec-btn {
+      background: var(--amber); border-color: var(--amber); color: #1a1102;
+      font-weight: 800; font-size: 0.82rem; padding: 7px 12px; border-radius: 9px;
+    }
+    .note-line {
+      margin-top: 10px; width: 100%; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.84rem;
+    }
+
+    .timer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .timer-kicker { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); font-weight: 800; }
+    .timer-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .timer-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 14px; text-align: center; margin-bottom: 12px;
+    }
+    .timer-mode-tag {
+      display: inline-block; background: var(--chip); color: var(--green-bright);
+      font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .timer-clock { font-size: 3rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .timer-sub { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .timer-controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 700; }
+    td input {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 0.84rem;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 820px; max-height: 88vh; overflow: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .edit-row {
+      display: grid; grid-template-columns: 2fr 0.7fr 0.9fr 0.8fr 0.9fr auto;
+      gap: 6px; margin-bottom: 8px; align-items: center;
+    }
+    @media (max-width: 680px) { .edit-row { grid-template-columns: 1fr 1fr; } }
+    input {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 0.86rem;
+    }
+    .hist-item { border-top: 1px solid var(--border); padding: 12px 0; }
+    .hist-item:first-child { border-top: 0; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; background: var(--green); color: #04130d;
+      font-weight: 800; padding: 10px 14px; border-radius: 10px; display: none; z-index: 200;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Piano Settimanale — Viola</h1>
-    <div class="sub">Rotazione continua A/B (Lun/Mer/Ven) + Corsa esterna (Sab/Dom) • Dati salvati in locale.</div>
+  <div id="toast" class="toast"></div>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="schedaA">Scheda A</button>
-      <button class="tab" data-tab="schedaB">Scheda B</button>
-      <button class="tab" data-tab="prog">4 Settimane & Orari</button>
-      <button class="tab" data-tab="diario">Diario & Backup</button>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badges">
+            <span class="badge">Viola Fit • Rotazione A/B + Corsa</span>
+            <span class="badge warn" id="weekRotationBadge">Sett. 1: Lun A · Mer B · Ven A</span>
+          </div>
+          <h1>Piano Allenamenti — Viola</h1>
+          <div class="hero-sub">Palestra A/B (Lun/Mer/Ven) &amp; Corsa Weekend (Sab/Dom) • Storico, Diario, Timer, Editor &amp; Export JSON/CSV</div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnOpenEditor">Modifica scheda</button>
+          <button type="button" id="btnTheme">Tema Chiaro</button>
+          <button type="button" id="btnHistory">Storico (<span id="histCount">0</span>)</button>
+          <button type="button" class="primary" id="btnSaveSession">Salva Allenamento</button>
+        </div>
+      </div>
+
+      <div class="week-strip" id="weekStrip">
+        <span style="color:var(--muted);font-size:0.84rem;font-weight:700;">Settimana:</span>
+        <button type="button" class="active-pill" data-week="1">Sett. 1 (Dispari)</button>
+        <button type="button" data-week="2">Sett. 2 (Pari)</button>
+        <button type="button" data-week="3">Sett. 3 (Picco)</button>
+        <button type="button" data-week="4">Sett. 4 (Scarico)</button>
+      </div>
+
+      <div class="nav-tabs" id="navTabs">
+        <button type="button" class="active-pill" data-view="workout">Schede &amp; Timer</button>
+        <button type="button" data-view="schedule">Panoramica &amp; Orari</button>
+        <button type="button" data-view="progression">Progressione 4 Sett.</button>
+        <button type="button" data-view="diary">Diario Carichi</button>
+      </div>
+    </header>
+
+    <div id="view-workout">
+      <div class="day-grid" id="dayCards"></div>
+
+      <div class="main-grid">
+        <section class="panel">
+          <div class="progress-head">
+            <div>
+              <div class="progress-title" id="sessionTitle">Scheda A — Upper A</div>
+              <div class="progress-sub" id="sessionDesc"></div>
+            </div>
+            <div class="progress-stats">
+              <div id="setsRatio">0 / 0 serie</div>
+              <span id="setsPct">0%</span>
+            </div>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill" id="progressBar"></div></div>
+          <div id="exerciseList"></div>
+        </section>
+
+        <aside class="panel">
+          <div class="timer-top">
+            <div>
+              <div class="timer-kicker">Timer Dedicato</div>
+              <div style="font-weight:800; font-size:1.1rem;" id="timerHeading">Recupero Serie</div>
+            </div>
+            <button type="button" id="btnWake">Schermo: Off</button>
+          </div>
+
+          <div class="timer-modes">
+            <button type="button" class="active-pill" data-mode="rec">Recupero</button>
+            <button type="button" data-mode="fin">Finisher 10"/5"</button>
+            <button type="button" data-mode="iso">Iso / Core</button>
+          </div>
+
+          <div class="timer-box">
+            <div class="timer-mode-tag" id="timerTag">RECUPERO</div>
+            <div class="timer-clock" id="timerClock">02:00</div>
+            <div class="timer-sub" id="timerSub">Durata impostata: 120s</div>
+          </div>
+
+          <div class="presets">
+            <button type="button" data-preset="45">45s</button>
+            <button type="button" data-preset="60">60s</button>
+            <button type="button" data-preset="90">90s</button>
+            <button type="button" data-preset="120">120s</button>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="primary" id="btnStart">Avvia</button>
+            <button type="button" id="btnResetTimer">Reset</button>
+          </div>
+        </aside>
+      </div>
     </div>
 
-    <!-- SCHEDA A -->
-    <section id="schedaA" class="panel active">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <div>
-            <strong>Upper A (Completa)</strong>
-            <div class="meta">Tirate, spinta verticale controllata, controllo spalla, bicipiti • ~45–55 min</div>
-          </div>
-          <button type="button" class="secondary" onclick="resetChecks('A')">Reset spunte</button>
-        </div>
-        <div id="tableA"></div>
-      </div>
-    </section>
+    <div id="view-schedule" class="panel hidden">
+      <h2 style="margin:0 0 12px;">Panoramica Settimanale &amp; Orari</h2>
+      <table>
+        <thead>
+          <tr><th>Giorno</th><th>Finestra utile</th><th>Attività</th><th>Focus / Note</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lunedì</td><td>Sera (18:00–19:00)</td><td>Palestra — Sala pesi</td><td>Scheda A (Sett. dispari) / Scheda B (Sett. pari)</td></tr>
+          <tr><td>Martedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
+          <tr><td>Mercoledì</td><td>Pomeriggio / Sera</td><td>Palestra — Sala pesi</td><td>Scheda B (Sett. dispari) / Scheda A (Sett. pari) · biblioteca chiusa</td></tr>
+          <tr><td>Giovedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
+          <tr><td>Venerdì</td><td>Sera (18:00–19:00)</td><td>Palestra — Sala pesi</td><td>Scheda A (Sett. dispari) / Scheda B (Sett. pari)</td></tr>
+          <tr><td>Sabato</td><td>Pomeriggio</td><td>Corsa esterna</td><td>Facile / sciolta o ritmo medio controllato (3–5 km) · biblioteca chiusa</td></tr>
+          <tr><td>Domenica</td><td>Giornata</td><td>Corsa esterna</td><td>Lungo / fondo principale · biblioteca chiusa</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-    <!-- SCHEDA B -->
-    <section id="schedaB" class="panel">
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <div>
-            <strong>Upper B (Completa)</strong>
-            <div class="meta">Tricipiti completi + richiamo schiena • ~45–60 min</div>
-          </div>
-          <button type="button" class="secondary" onclick="resetChecks('B')">Reset spunte</button>
-        </div>
-        <div id="tableB"></div>
-        <div class="note">
-          Alternanza A/B con 48h tra le sedute: mantieni buffer 1–2 sui multiarticolari e annota il numero cavo/piastra.
+    <div id="view-progression" class="panel hidden">
+      <h2 style="margin:0 0 12px;">Progressione su 4 Settimane (Buffer &amp; Volume)</h2>
+      <table>
+        <thead>
+          <tr><th>Sett.</th><th>Rotazione</th><th>Scheda A</th><th>Scheda B</th><th>Corse (Sab / Dom)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sett. 1</td><td>A–B–A</td><td>Carichi base, buffer 2 su lat, lento avanti e bicipiti.</td><td>Carichi base, 2 serie su dip e finisher cavi. Controllo scapole.</td><td>Sab: 3–4 km facili · Dom: lungo base</td></tr>
+          <tr><td>Sett. 2</td><td>B–A–B</td><td>+1 rip su lat (es. 3×9), lento avanti e alzate laterali.</td><td>+1 serie su dip (se spalla ok) o +1 rip su french press.</td><td>Sab: 4 km sciolti · Dom: +5–10% durata</td></tr>
+          <tr><td>Sett. 3</td><td>A–B–A</td><td>Chiudi il tetto (es. 3×10 lat/lento, 3×12 alzate), buffer 1.</td><td>3 serie complete su dip e finisher cavi (12–15 rip), buffer 1.</td><td>Sab: 4–5 km medi · Dom: picco volume</td></tr>
+          <tr><td>Sett. 4</td><td>B–A–B</td><td>Piccolo incremento carico (o 3×8 con +1–2,5 kg puliti).</td><td>Consolida carichi o scala 1 serie se senti fatica ai gomiti.</td><td>Scarico attivo: km ridotti se stanca</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="view-diary" class="panel hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h2 style="margin:0;">Diario dei Carichi &amp; Note (4 Settimane)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnDiaryExportJson">Esporta JSON</button>
+          <button type="button" class="primary" id="btnDiaryExportCsv">Esporta CSV</button>
         </div>
       </div>
-    </section>
-
-    <!-- PROGRESSIONE & ORARI -->
-    <section id="prog" class="panel">
-      <div class="card">
-        <strong>Panoramica Settimanale (Rotazione A-B-A / B-A-B)</strong>
+      <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>Giorno</th><th>Finestra</th><th>Attività</th><th>Note</th></tr></thead>
-          <tbody>
-            <tr><td>Lunedì</td><td>18:00–19:00</td><td>Sala pesi</td><td>A (dispari) / B (pari)</td></tr>
-            <tr><td>Martedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
-            <tr><td>Mercoledì</td><td>Pom/Sera</td><td>Sala pesi</td><td>B (dispari) / A (pari) • biblioteca chiusa</td></tr>
-            <tr><td>Giovedì</td><td>—</td><td>Riposo</td><td>Studio / recupero totale</td></tr>
-            <tr><td>Venerdì</td><td>18:00–19:00</td><td>Sala pesi</td><td>A (dispari) / B (pari)</td></tr>
-            <tr><td>Sabato</td><td>Pomeriggio</td><td>Corsa esterna</td><td>Facile/sciolta o medio controllato (3–5 km)</td></tr>
-            <tr><td>Domenica</td><td>Giornata</td><td>Corsa esterna</td><td>Lungo / fondo principale</td></tr>
-          </tbody>
+          <thead>
+            <tr><th>Esercizio / Attività</th><th>Sett. 1</th><th>Sett. 2</th><th>Sett. 3</th><th>Sett. 4</th><th>Note / Cavo</th></tr>
+          </thead>
+          <tbody id="diaryBody"></tbody>
         </table>
       </div>
-      <div class="card">
-        <strong>Progressione su 4 Settimane</strong>
-        <table>
-          <thead><tr><th>Sett.</th><th>Rotazione</th><th>Scheda A</th><th>Scheda B</th><th>Corse Sab/Dom</th></tr></thead>
-          <tbody>
-            <tr><td>1</td><td>A-B-A</td><td>Carichi base, buffer 2 su lat, lento avanti e bicipiti</td><td>Carichi base, 2 serie su dip e finisher cavi</td><td>Sab 3–4 km facili • Dom lungo base</td></tr>
-            <tr><td>2</td><td>B-A-B</td><td>+1 rip su lat, lento avanti e alzate laterali (stesso carico)</td><td>+1 serie su dip (se spalla ok) o +1 rip su french press</td><td>Sab 4 km sciolti • Dom +5–10% durata</td></tr>
-            <tr><td>3</td><td>A-B-A</td><td>Chiudi il tetto (es. 3x10 lat/lento, 3x12 alzate), buffer 1</td><td>3 serie complete su dip e finisher cavi (12–15 rip), buffer 1</td><td>Sab 4–5 km medi • Dom picco volume</td></tr>
-            <tr><td>4</td><td>B-A-B</td><td>Piccolo incremento carico (+1–2,5 kg puliti)</td><td>Consolida carichi o scala 1 serie se fatica ai gomiti</td><td>Scarico attivo: km ridotti se stanca</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- DIARIO & BACKUP -->
-    <section id="diario" class="panel">
-      <div class="card">
-        <form id="logForm">
-          <div class="grid3">
-            <div><label for="logDate">Data</label><input id="logDate" type="date" required /></div>
-            <div>
-              <label for="logType">Sessione</label>
-              <select id="logType">
-                <option value="Scheda A">Scheda A (Upper A)</option>
-                <option value="Scheda B">Scheda B (Upper B)</option>
-                <option value="Corsa Sabato">Corsa Sabato</option>
-                <option value="Corsa Domenica">Corsa Domenica (Lungo)</option>
-              </select>
-            </div>
-            <div><label for="logWeek">Settimana ciclo</label><input id="logWeek" type="text" placeholder="Es. Sett. 1" /></div>
-          </div>
-          <div class="grid2">
-            <div><label for="logLoad">Carichi / Cavo / Km</label><input id="logLoad" type="text" placeholder="Es. Lat 35kg, cavo 4 / 4,5 km" /></div>
-            <div><label for="logShoulder">Spalla / Gomiti / RPE</label><input id="logShoulder" type="text" placeholder="Es. OK, zero pizzicore, RPE 7" /></div>
-          </div>
-          <label for="logNotes">Note</label>
-          <textarea id="logNotes" rows="2" placeholder="Sensazioni, adattamenti..."></textarea>
-          <button type="submit">Salva sessione</button>
-        </form>
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="editorTitle">Modifica Scheda</strong>
+        <button type="button" id="btnCloseEditor">Chiudi</button>
       </div>
+      <div id="editorRows"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" class="primary" id="btnAddRow">+ Aggiungi esercizio</button>
+        <button type="button" id="btnResetPlan">Ripristina base PDF</button>
+      </div>
+    </div>
+  </div>
 
-      <div class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-          <strong>Storico (<span id="logCount">0</span>)</strong>
-          <div class="row">
-            <button type="button" class="secondary" id="exportBtn">Esporta JSON</button>
-            <button type="button" class="secondary" id="importBtn">Importa JSON</button>
-            <button type="button" class="danger" id="clearBtn">Svuota</button>
-            <input id="fileInput" type="file" accept="application/json,.json" hidden />
-          </div>
-        </div>
-        <div id="logList"></div>
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Storico Sessioni &amp; Backup</strong>
+        <button type="button" id="btnCloseHistory">Chiudi</button>
       </div>
-    </section>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button type="button" id="btnExportJson">Esporta JSON</button>
+        <button type="button" class="primary" id="btnExportCsv">Esporta CSV</button>
+        <button type="button" id="btnImportJson">Importa JSON</button>
+        <button type="button" class="danger" id="btnClearHist">Svuota storico</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden />
+      </div>
+      <div id="historyList"></div>
+    </div>
   </div>
 
   <script>
-    const KEY_LOGS = "allenamenti_viola_piano_v1_logs";
-    const KEY_CHECKS = "allenamenti_viola_piano_v1_checks";
+    const K_PLAN = "viola_fit_v6_plan";
+    const K_SETS = "viola_fit_v6_sets";
+    const K_NOTES = "viola_fit_v6_notes";
+    const K_DIARY = "viola_fit_v6_diary";
+    const K_HIST = "viola_fit_v6_history";
+    const K_THEME = "viola_fit_v6_theme";
 
-    const SCHEDA_A = [
-      ["Mobilità spalle + attivazione scapolare", "5–8 min", "—", "Circonduzioni, elastico / band pull-apart leggeri", "—"],
-      ["Lat machine", "3×8", "2'–2'30\"", "Tensione meccanica, tronco fermo, buffer 1–2", "30–35 kg"],
-      ["Lento avanti / Military press", "3×8", "2'–2'30\"", "Seduto con schienale o manubri, controllo scapole, buffer 1–2", "—"],
-      ["Alzate laterali", "3×10–12", "1'–1'30\"", "Controllo eccentrico, zero slancio (stop se pizzica)", "4 kg"],
-      ["Face pull ai cavi", "3×10–12", "1'30\"", "Gomiti alti/aperti, peso adattato alla resistenza del cavo", "—"],
-      ["Bicipiti ai cavi", "3×8–10", "1'30\"–2'", "Gomiti bloccati ai fianchi, buffer 1", "—"]
-    ];
-
-    const SCHEDA_B = [
-      ["Mobilità spalle + gomiti", "5 min", "—", "Riscaldamento articolare prima delle spinte", "—"],
-      ["Lat machine / rematore leggero", "2–3×8–10", "2'", "Richiamo schiena senza esaurire la presa", "—"],
-      ["Face pull ai cavi", "2–3×12", "1'–1'30\"", "Stabilità posteriore prima del blocco tricipiti", "—"],
-      ["French press in piedi", "3×8–10", "2'", "Gomiti fermi e stabili, buffer 1", "—"],
-      ["Dip (o assistiti)", "2–3× max tecnico", "2'–3'", "ROM controllato, scapole depresse (stop se tira davanti)", "—"],
-      ["Tricipiti ai cavi (finisher)", "2–3×12–15", "60\"–90\"", "Stress metabolico pulito", "—"],
-      ["Bicipiti ai cavi (opzionale)", "2×12", "60\"–90\"", "Solo se gomiti e avambracci sono freschi", "—"]
-    ];
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    function getChecks() {
-      try { return JSON.parse(localStorage.getItem(KEY_CHECKS) || "{}"); } catch { return {}; }
-    }
-    function setChecks(obj) {
-      localStorage.setItem(KEY_CHECKS, JSON.stringify(obj));
-    }
-    function resetChecks(sheet) {
-      const c = getChecks();
-      Object.keys(c).forEach((k) => { if (k.startsWith(sheet + "_")) delete c[k]; });
-      setChecks(c);
-      renderSheets();
-    }
-
-    function renderSheetTable(targetId, sheet, rows) {
-      const checks = getChecks();
-      const html = `<table><thead><tr><th>Esercizio</th><th>Serie×Rip</th><th>Rec.</th><th>Carico</th><th>Note</th></tr></thead><tbody>` +
-        rows.map((r, i) => {
-          const id = `${sheet}_${i}`;
-          const checked = checks[id] ? "checked" : "";
-          return `<tr>
-            <td><div class="ex-row"><input type="checkbox" ${checked} onchange="toggleCheck('${id}', this.checked)" /><span>${r[0]}</span></div></td>
-            <td>${r[1]}</td>
-            <td>${r[2]}</td>
-            <td>${r[4]}</td>
-            <td class="meta">${r[3]}</td>
-          </tr>`;
-        }).join("") + `</tbody></table>`;
-      document.getElementById(targetId).innerHTML = html;
-    }
-
-    window.toggleCheck = function(id, val) {
-      const c = getChecks();
-      c[id] = val;
-      setChecks(c);
+    const DEFAULT_PLAN = {
+      A: {
+        label: "Scheda A",
+        subtitle: "Upper A • Tirate, Spinta & Spalla",
+        duration: "~45–55m",
+        desc: "Tirate, spinta verticale controllata, controllo spalla, bicipiti (buffer 1–2).",
+        exercises: [
+          { name: "Mobilità spalle + attivazione scapolare", sets: 2, reps: "5–8m", rest: 60, load: "Elastico", notes: "Circonduzioni, band pull-apart leggeri" },
+          { name: "Lat machine", sets: 3, reps: "8", rest: 135, load: "30–35 kg", notes: "Tronco fermo, buffer 1–2" },
+          { name: "Lento avanti / Military press", sets: 3, reps: "8", rest: 135, load: "—", notes: "Controllo scapole, buffer 1–2" },
+          { name: "Alzate laterali", sets: 3, reps: "10–12", rest: 75, load: "4 kg", notes: "Eccentrico controllato, stop se pizzica" },
+          { name: "Face pull ai cavi", sets: 3, reps: "10–12", rest: 90, load: "—", notes: "Gomiti alti/aperti" },
+          { name: "Bicipiti ai cavi", sets: 3, reps: "8–10", rest: 105, load: "—", notes: "Gomiti bloccati, buffer 1" }
+        ]
+      },
+      B: {
+        label: "Scheda B",
+        subtitle: "Upper B • Tricipiti & Richiamo Schiena",
+        duration: "~45–60m",
+        desc: "Tricipiti completi + richiamo schiena con 48h di recupero.",
+        exercises: [
+          { name: "Mobilità spalle + gomiti", sets: 2, reps: "5m", rest: 60, load: "—", notes: "Riscaldamento articolare prima delle spinte" },
+          { name: "Lat machine / rematore leggero", sets: 3, reps: "8–10", rest: 120, load: "—", notes: "Richiamo schiena senza esaurire presa" },
+          { name: "Face pull ai cavi", sets: 3, reps: "12", rest: 75, load: "—", notes: "Stabilità posteriore" },
+          { name: "French press in piedi", sets: 3, reps: "8–10", rest: 120, load: "—", notes: "Gomiti fermi e stabili, buffer 1" },
+          { name: "Dip (o assistiti)", sets: 3, reps: "max tecnico", rest: 150, load: "—", notes: "ROM controllato, stop se tira davanti" },
+          { name: "Tricipiti ai cavi (finisher)", sets: 3, reps: "12–15", rest: 75, load: "—", notes: "Stress metabolico pulito" },
+          { name: "Bicipiti ai cavi (opzionale)", sets: 2, reps: "12", rest: 75, load: "—", notes: "Solo se gomiti e avambracci sono freschi" }
+        ]
+      },
+      C: {
+        label: "Weekend Corsa",
+        subtitle: "Sabato Facile + Domenica Lungo",
+        duration: "~45–75m",
+        desc: "Sabato 3–5 km sciolti • Domenica fondo lungo principale.",
+        exercises: [
+          { name: "Corsa Sabato (facile / media)", sets: 1, reps: "3–5 km", rest: 60, load: "Ritmo Z2", notes: "Biblioteca chiusa · arrivare fresca al lungo" },
+          { name: "Corsa Domenica (lungo base)", sets: 1, reps: "Lungo", rest: 60, load: "Fondo", notes: "Biblioteca chiusa · progressione +5–10% durata" }
+        ]
+      }
     };
 
-    function renderSheets() {
-      renderSheetTable("tableA", "A", SCHEDA_A);
-      renderSheetTable("tableB", "B", SCHEDA_B);
+    const DIARY_ITEMS = [
+      "Lat machine (Scheda A)",
+      "Lento avanti / Military (Scheda A)",
+      "Alzate laterali (Scheda A)",
+      "Face pull ai cavi (Scheda A)",
+      "Bicipiti ai cavi (Scheda A)",
+      "Lat / Rematore (Scheda B)",
+      "French press in piedi (Scheda B)",
+      "Dip / assistiti (Scheda B)",
+      "Tricipiti ai cavi (Scheda B)",
+      "Corsa Sabato (pomeriggio)",
+      "Corsa Domenica (lungo)"
+    ];
+
+    let currentWeek = 1;
+    let currentDay = "A";
+    let plan = loadJSON(K_PLAN, null) || JSON.parse(JSON.stringify(DEFAULT_PLAN));
+    let setChecks = loadJSON(K_SETS, {});
+    let exNotes = loadJSON(K_NOTES, {});
+    let diaryData = loadJSON(K_DIARY, {});
+    let history = loadJSON(K_HIST, []);
+
+    function loadJSON(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch { return fb; } }
+    function saveJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
-    function getLogs() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEY_LOGS) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch { return []; }
-    }
-    function saveLogs(items) {
-      localStorage.setItem(KEY_LOGS, JSON.stringify(items));
-      renderLogs();
-    }
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function updateWeekBadge() {
+      const map = {
+        1: "Sett. 1: Lun A · Mer B · Ven A",
+        2: "Sett. 2: Lun B · Mer A · Ven B",
+        3: "Sett. 3: Picco (Buffer 1)",
+        4: "Sett. 4: Scarico attivo"
+      };
+      document.getElementById("weekRotationBadge").textContent = map[currentWeek] || map[1];
     }
 
-    function renderLogs() {
-      const items = getLogs().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      document.getElementById("logCount").textContent = items.length;
-      const el = document.getElementById("logList");
-      if (!items.length) {
-        el.innerHTML = '<p class="meta">Nessuna sessione registrata ancora.</p>';
-        return;
-      }
-      el.innerHTML = items.map((x) => `
-        <div class="log-item">
-          <div>
-            <strong>${esc(x.type)}</strong> <span class="meta">• ${esc(x.date)} ${x.week ? "• " + esc(x.week) : ""}</span>
-            <div class="meta">${x.load ? "Carichi/Km: " + esc(x.load) : ""} ${x.shoulder ? " | " + esc(x.shoulder) : ""}</div>
-            ${x.notes ? `<div style="margin-top:4px;">${esc(x.notes)}</div>` : ""}
+    function renderDayCards() {
+      const el = document.getElementById("dayCards");
+      el.innerHTML = ["A", "B", "C"].map((k) => {
+        const d = plan[k];
+        return `<button type="button" class="day-card ${k === currentDay ? "active" : ""}" data-day="${k}">
+          <div><div class="day-title">${esc(d.label)}</div><div class="day-sub">${esc(d.subtitle)}</div></div>
+          <div class="day-time">${esc(d.duration)}</div>
+        </button>`;
+      }).join("");
+      el.querySelectorAll(".day-card").forEach((b) => b.addEventListener("click", () => {
+        currentDay = b.dataset.day; renderDayCards(); renderExercises();
+      }));
+    }
+
+    function renderExercises() {
+      const d = plan[currentDay];
+      document.getElementById("sessionTitle").textContent = `${d.label} — ${d.subtitle}`;
+      document.getElementById("sessionDesc").textContent = d.desc;
+
+      let total = 0, done = 0;
+      const list = document.getElementById("exerciseList");
+      list.innerHTML = d.exercises.map((ex, i) => {
+        const cnt = Math.max(1, Number(ex.sets) || 1);
+        const btns = [];
+        for (let s = 0; s < cnt; s++) {
+          total++;
+          const key = `w${currentWeek}_${currentDay}_${i}_${s}`;
+          const isDone = !!setChecks[key];
+          if (isDone) done++;
+          btns.push(`<button type="button" class="set-btn ${isDone ? "done" : ""}" data-key="${key}">S${s + 1}</button>`);
+        }
+        const rest = Number(ex.rest) || 90;
+        const nKey = `w${currentWeek}_${currentDay}_${i}`;
+        return `<div class="ex-card">
+          <div class="ex-top">
+            <div>
+              <div class="ex-name"><span class="ex-num">${i + 1}</span>${esc(ex.name)}</div>
+              <div class="ex-meta">${cnt}× ${esc(ex.reps)} • Rec. ${rest}s${ex.notes ? " • " + esc(ex.notes) : ""}</div>
+            </div>
+            <div class="load-pill">${esc(ex.load || "—")}</div>
           </div>
-          <button type="button" class="secondary" onclick="delLog('${x.id}')">Elimina</button>
+          <div class="ex-bottom">
+            <div class="sets-row">${btns.join("")}</div>
+            <button type="button" class="rec-btn" data-rest="${rest}" data-label="${esc(ex.name)}">Avvia rec. ${rest}s</button>
+          </div>
+          <input class="note-line" data-nkey="${nKey}" value="${esc(exNotes[nKey] || "")}" placeholder="Note seduta / cavo / sensazioni spalla..." />
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll(".set-btn").forEach((b) => b.addEventListener("click", () => {
+        setChecks[b.dataset.key] = !setChecks[b.dataset.key];
+        saveJSON(K_SETS, setChecks); renderExercises();
+      }));
+      list.querySelectorAll(".rec-btn").forEach((b) => b.addEventListener("click", () => {
+        startTimer(Number(b.dataset.rest) || 90, b.dataset.label);
+      }));
+      list.querySelectorAll(".note-line").forEach((inp) => inp.addEventListener("change", () => {
+        exNotes[inp.dataset.nkey] = inp.value; saveJSON(K_NOTES, exNotes);
+      }));
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("setsRatio").textContent = `${done} / ${total} serie`;
+      document.getElementById("setsPct").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderDiary() {
+      const body = document.getElementById("diaryBody");
+      body.innerHTML = DIARY_ITEMS.map((item, idx) => {
+        const row = diaryData[idx] || { w1: "", w2: "", w3: "", w4: "", note: "" };
+        return `<tr>
+          <td><strong>${esc(item)}</strong></td>
+          <td><input data-idx="${idx}" data-f="w1" value="${esc(row.w1)}" /></td>
+          <td><input data-idx="${idx}" data-f="w2" value="${esc(row.w2)}" /></td>
+          <td><input data-idx="${idx}" data-f="w3" value="${esc(row.w3)}" /></td>
+          <td><input data-idx="${idx}" data-f="w4" value="${esc(row.w4)}" /></td>
+          <td><input data-idx="${idx}" data-f="note" value="${esc(row.note)}" placeholder="Cavo / note" /></td>
+        </tr>`;
+      }).join("");
+      body.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
+        const idx = Number(inp.dataset.idx);
+        diaryData[idx] = diaryData[idx] || { w1: "", w2: "", w3: "", w4: "", note: "" };
+        diaryData[idx][inp.dataset.f] = inp.value;
+        saveJSON(K_DIARY, diaryData);
+      }));
+    }
+
+    let presetSec = 120, remaining = 120, timerId = null;
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        o.frequency.value = 880; o.connect(ctx.destination); o.start();
+        setTimeout(() => { o.stop(); ctx.close(); }, 300);
+      } catch {}
+    }
+    function updateClock() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      document.getElementById("timerClock").textContent = `${m}:${s}`;
+      document.getElementById("timerSub").textContent = `Durata impostata: ${presetSec}s`;
+    }
+    function setPreset(sec, tag) {
+      clearInterval(timerId); timerId = null;
+      presetSec = remaining = sec;
+      if (tag) document.getElementById("timerTag").textContent = tag.toUpperCase().slice(0, 24);
+      document.getElementById("btnStart").textContent = "Avvia";
+      updateClock();
+    }
+    function startTimer(sec, tag) { setPreset(sec, tag || "Recupero"); toggleTimer(); }
+    function toggleTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; document.getElementById("btnStart").textContent = "Avvia"; return; }
+      if (remaining <= 0) remaining = presetSec;
+      document.getElementById("btnStart").textContent = "Pausa";
+      timerId = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          remaining = 0; clearInterval(timerId); timerId = null;
+          document.getElementById("btnStart").textContent = "Avvia";
+          beep(); toast("Recupero completato!");
+        }
+        updateClock();
+      }, 1000);
+    }
+
+    document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("active-pill"));
+      b.classList.add("active-pill");
+      if (b.dataset.mode === "rec") { document.getElementById("timerHeading").textContent = "Recupero Serie"; setPreset(120, "Recupero"); }
+      else if (b.dataset.mode === "fin") { document.getElementById("timerHeading").textContent = 'Finisher 10"/5"'; setPreset(60, "Finisher"); }
+      else { document.getElementById("timerHeading").textContent = "Iso / Core"; setPreset(45, "Isometria"); }
+    }));
+    document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => setPreset(Number(b.dataset.preset))));
+    document.getElementById("btnStart").addEventListener("click", toggleTimer);
+    document.getElementById("btnResetTimer").addEventListener("click", () => setPreset(presetSec));
+
+    let wakeSentinel = null;
+    document.getElementById("btnWake").addEventListener("click", async () => {
+      try {
+        if (!wakeSentinel && "wakeLock" in navigator) {
+          wakeSentinel = await navigator.wakeLock.request("screen");
+          document.getElementById("btnWake").textContent = "Schermo: On";
+          wakeSentinel.addEventListener("release", () => { wakeSentinel = null; document.getElementById("btnWake").textContent = "Schermo: Off"; });
+        } else if (wakeSentinel) {
+          await wakeSentinel.release(); wakeSentinel = null; document.getElementById("btnWake").textContent = "Schermo: Off";
+        } else toast("Wake Lock non supportato");
+      } catch { toast("Impossibile bloccare lo schermo"); }
+    });
+
+    document.querySelectorAll("[data-week]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-week]").forEach((x) => x.classList.remove("active-pill"));
+      b.classList.add("active-pill");
+      currentWeek = Number(b.dataset.week);
+      updateWeekBadge(); renderExercises();
+    }));
+    document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-view]").forEach((x) => x.classList.remove("active-pill"));
+      b.classList.add("active-pill");
+      const v = b.dataset.view;
+      ["workout", "schedule", "progression", "diary"].forEach((id) => {
+        document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
+      });
+      if (v === "diary") renderDiary();
+    }));
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("btnTheme").textContent = t === "light" ? "Tema Scuro" : "Tema Chiaro";
+      localStorage.setItem(K_THEME, t);
+    }
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark");
+    });
+
+    function renderEditorRows() {
+      const rows = plan[currentDay].exercises;
+      const box = document.getElementById("editorRows");
+      box.innerHTML = rows.map((ex, i) => `
+        <div class="edit-row">
+          <input data-i="${i}" data-f="name" value="${esc(ex.name)}" />
+          <input data-i="${i}" data-f="sets" type="number" min="1" max="15" value="${esc(ex.sets)}" />
+          <input data-i="${i}" data-f="reps" value="${esc(ex.reps)}" />
+          <input data-i="${i}" data-f="rest" type="number" min="10" max="300" value="${esc(ex.rest)}" />
+          <input data-i="${i}" data-f="load" value="${esc(ex.load)}" />
+          <button type="button" class="danger" data-del="${i}">✕</button>
         </div>
       `).join("");
+      box.querySelectorAll("input").forEach((inp) => inp.addEventListener("change", () => {
+        const i = Number(inp.dataset.i), f = inp.dataset.f;
+        plan[currentDay].exercises[i][f] = (f === "sets" || f === "rest") ? (Number(inp.value) || 1) : inp.value;
+        saveJSON(K_PLAN, plan);
+      }));
+      box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+        plan[currentDay].exercises.splice(Number(b.dataset.del), 1);
+        saveJSON(K_PLAN, plan); renderEditorRows();
+      }));
+    }
+    document.getElementById("btnOpenEditor").addEventListener("click", () => {
+      document.getElementById("editorTitle").textContent = `Modifica ${plan[currentDay].label}`;
+      renderEditorRows(); document.getElementById("editorModal").classList.add("open");
+    });
+    document.getElementById("btnCloseEditor").addEventListener("click", () => {
+      document.getElementById("editorModal").classList.remove("open"); renderExercises();
+    });
+    document.getElementById("btnAddRow").addEventListener("click", () => {
+      plan[currentDay].exercises.push({ name: "Nuovo esercizio", sets: 3, reps: "10", rest: 90, load: "—", notes: "" });
+      saveJSON(K_PLAN, plan); renderEditorRows();
+    });
+    document.getElementById("btnResetPlan").addEventListener("click", () => {
+      if (!confirm("Ripristinare la scheda base del PDF?")) return;
+      plan = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+      saveJSON(K_PLAN, plan); renderDayCards(); renderEditorRows(); renderExercises();
+    });
+
+    function updateHistCount() { document.getElementById("histCount").textContent = history.length; }
+    function renderHistory() {
+      document.getElementById("historyList").innerHTML = history.length
+        ? history.map((h) => `<div class="hist-item">
+            <div><strong>${esc(h.session)}</strong> <span style="color:var(--muted);font-size:0.82rem;">• Sett. ${esc(h.week)} • ${esc(h.date)}</span></div>
+            <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">${esc(h.summary)}</div>
+          </div>`).join("")
+        : '<p style="color:var(--muted);">Nessuna sessione salvata.</p>';
+    }
+    document.getElementById("btnSaveSession").addEventListener("click", () => {
+      const d = plan[currentDay];
+      const parts = [];
+      let totalSets = 0, doneSets = 0;
+      d.exercises.forEach((ex, i) => {
+        const cnt = Math.max(1, Number(ex.sets) || 1);
+        let c = 0;
+        for (let s = 0; s < cnt; s++) {
+          totalSets++;
+          if (setChecks[`w${currentWeek}_${currentDay}_${i}_${s}`]) { c++; doneSets++; }
+        }
+        if (c > 0) parts.push(`${ex.name} ${c}/${cnt} (${ex.load || "—"})`);
+      });
+      history.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString("it-IT"),
+        week: currentWeek,
+        day: currentDay,
+        session: `${d.label} — ${d.subtitle}`,
+        doneSets,
+        totalSets,
+        summary: parts.join(" · ") || "Sessione registrata"
+      });
+      saveJSON(K_HIST, history); updateHistCount(); toast("Allenamento salvato nello storico");
+    });
+    document.getElementById("btnHistory").addEventListener("click", () => {
+      renderHistory(); document.getElementById("historyModal").classList.add("open");
+    });
+    document.getElementById("btnCloseHistory").addEventListener("click", () => document.getElementById("historyModal").classList.remove("open"));
+
+    function exportAllJson() {
+      downloadFile(
+        `viola-fit-backup-${new Date().toISOString().slice(0,10)}.json`,
+        JSON.stringify({ plan, setChecks, exNotes, diaryData, history }, null, 2),
+        "application/json"
+      );
+    }
+    function csvCell(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
+    function exportHistoryCsv() {
+      const lines = ["Data,Settimana,Scheda,SerieCompletate,SerieTotali,Riepilogo"];
+      history.forEach((h) => lines.push([h.date, h.week, h.session, h.doneSets ?? 0, h.totalSets ?? 0, h.summary].map(csvCell).join(",")));
+      downloadFile(`viola-storico-${new Date().toISOString().slice(0,10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+    }
+    function exportDiaryCsv() {
+      const lines = ["Esercizio,Sett.1,Sett.2,Sett.3,Sett.4,Note/Cavo"];
+      DIARY_ITEMS.forEach((item, idx) => {
+        const r = diaryData[idx] || {};
+        lines.push([item, r.w1, r.w2, r.w3, r.w4, r.note].map(csvCell).join(","));
+      });
+      downloadFile(`viola-diario-${new Date().toISOString().slice(0,10)}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
     }
 
-    window.delLog = function(id) {
-      saveLogs(getLogs().filter((x) => x.id !== id));
-    };
+    document.getElementById("btnExportJson").addEventListener("click", exportAllJson);
+    document.getElementById("btnDiaryExportJson").addEventListener("click", exportAllJson);
+    document.getElementById("btnExportCsv").addEventListener("click", exportHistoryCsv);
+    document.getElementById("btnDiaryExportCsv").addEventListener("click", exportDiaryCsv);
 
-    document.getElementById("logDate").valueAsDate = new Date();
-    document.getElementById("logForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const items = getLogs();
-      items.push({
-        id: String(Date.now()),
-        date: document.getElementById("logDate").value,
-        type: document.getElementById("logType").value,
-        week: document.getElementById("logWeek").value.trim(),
-        load: document.getElementById("logLoad").value.trim(),
-        shoulder: document.getElementById("logShoulder").value.trim(),
-        notes: document.getElementById("logNotes").value.trim()
-      });
-      saveLogs(items);
-      e.target.reset();
-      document.getElementById("logDate").valueAsDate = new Date();
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const payload = { logs: getLogs(), checks: getChecks() };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `allenamenti-viola-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    const fileInput = document.getElementById("fileInput");
-    document.getElementById("importBtn").addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
+    const importFile = document.getElementById("importFile");
+    document.getElementById("btnImportJson").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
       try {
         const data = JSON.parse(await f.text());
-        if (Array.isArray(data.logs)) saveLogs(data.logs);
-        if (data.checks && typeof data.checks === "object") { setChecks(data.checks); renderSheets(); }
-        alert("Backup importato.");
-      } catch { alert("File JSON non valido."); }
-      fileInput.value = "";
+        if (data.plan) { plan = data.plan; saveJSON(K_PLAN, plan); }
+        if (data.setChecks) { setChecks = data.setChecks; saveJSON(K_SETS, setChecks); }
+        if (data.exNotes) { exNotes = data.exNotes; saveJSON(K_NOTES, exNotes); }
+        if (data.diaryData) { diaryData = data.diaryData; saveJSON(K_DIARY, diaryData); }
+        if (Array.isArray(data.history)) { history = data.history; saveJSON(K_HIST, history); }
+        renderDayCards(); renderExercises(); renderDiary(); updateHistCount(); renderHistory();
+        toast("Backup JSON importato");
+      } catch { toast("JSON non valido"); }
+      importFile.value = "";
+    });
+    document.getElementById("btnClearHist").addEventListener("click", () => {
+      if (!confirm("Svuotare lo storico?")) return;
+      history = []; saveJSON(K_HIST, history); updateHistCount(); renderHistory();
     });
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      if (confirm("Svuotare lo storico di Viola su questo dispositivo?")) saveLogs([]);
-    });
-
-    renderSheets();
-    renderLogs();
+    applyTheme(localStorage.getItem(K_THEME) || "dark");
+    updateWeekBadge(); renderDayCards(); renderExercises(); updateHistCount(); updateClock();
   </script>
 </body>
 </html>
